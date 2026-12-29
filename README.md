@@ -6,14 +6,15 @@ A miniature Pomodoro timer that will be very responsive, and that will be helpfu
 
 ## About The Project
 
-This Project is created by me for Hackclub Voyage. The file structure works like this =>
+This project was created by me for Hackclub Voyage. The file structure works like this =>
 
 ```
-LittlePomodoro/
-├── Practice/   - Contains a Practice HTML file where I first tried out basic HTML and JS.            
-├── index.html/ - Contains all layouts and  tags, on which CSS and JS work.
-├── style.css/  - Contains code to style the HTML tags and give them personality.                  
-└── script.js/  - Contains code to give functionality to HTML tags and make them work.
+LittlePomodoro:--
+
+- Practice/   - Contains a Practice HTML file where I first tried out basic HTML and JS.            
+- index.html/ - Contains all layouts and  tags, on which CSS and JS work.
+- style.css/  - Contains code to style the HTML tags and give them personality.                  
+- script.js/  - Contains code to give functionality to HTML tags and make them work.
 ```
 ## Features
 
