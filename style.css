@@ -21,7 +21,7 @@ body {
 .timer {
   display: inline-block;
   padding: 10px;
-  width: 600px;
+  width: min(100%, 600px);
   box-sizing: border-box;
 }
 
@@ -37,12 +37,13 @@ body {
 }
 
 main {
-  width: 25rem;
-  height: 25rem;
+  width: min(25rem, 85vw);
+  aspect-ratio: 1/1;
+  height: auto;
   border-radius: 50%;
   text-align: center;
   margin: 0 auto;
-  margin-bottom: 2rem;
+  margin-bottom: 0 auto 2rem;
 }
 
 h1 {
@@ -78,18 +79,19 @@ h1 {
   position: absolute;
   border: 10px solid #6c7086;
   border-radius: 50%;
-  width: 22rem;
-  height: 22rem;
+  width: calc(100% - 2rem);
+  aspect-ratio: 1/1;
+  height: auto;
 }
 
 .time {
-  font-size: 5rem !important;
+  font-size: clamp(2.5rem, 10vw,  5rem);
   margin: 20px auto;
 }
 
 .button-container {
   margin-top: 20px;
-  display: dlex;
+  display: flex;
   justify-content: center;
 }
 
@@ -98,7 +100,7 @@ h1 {
   color: #fff;
   border: none;
   border-radius: 5px;
-  padding: 10px 20px;
+  padding: 10px clamp(10px, 3vw, 20px);
   margin: 5px;
   cursor: pointer;
   transition: all 0.2s ease-in;
@@ -136,7 +138,7 @@ h1 {
 }
 
 .hidden {
-  display: block;
+  display: none;
 }
 
 .timer-display {
@@ -183,6 +185,7 @@ h1 {
 .clock {
   display: table;
   width: fit-content;
+  max-width: calc(100% - 30px);
   margin: 20px auto;
   padding: 15px 30px;
   text-align: center;
@@ -200,15 +203,43 @@ h1 {
   margin-top: 10px auto;
   text-align: center;
   color: #a6adc8;
-  font-size: 2rem;
+  font-size: clamp(1.3rem, 5vw, 2rem);
+  overflow-wrap: anywhere;
 }
 
-@media screen and (min-width: 320px) and (max-width: 600px) {
+.button-container,
+.buttons, 
+.duration-settings {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media screen and (max-width: 600px) {
   .contaienr {
-    transform: scale(0.9);
+    padding: 10px;
   }
 
   .timer {
-    width: 500px;
+    width: 100%;
+  }
+
+  .main {
+    width: min(85vw, 25rem);
+  }
+
+  .time {
+    font-size: clamp(2.5rem, 12vw, 4rem);
+  }
+
+  .duration-settings {
+    gap: 10px;
+  }
+
+  .clock {
+    max-width: 100%;
+    padding: 10px;
   }
 }
