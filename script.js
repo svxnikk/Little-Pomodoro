@@ -1,19 +1,33 @@
+// Timer elements + Duration inputs
+
 let pomodoro = document.getElementById("pomodoro-timer");
 let short = document.getElementById("short-timer");
 let long = document.getElementById("long-timer");
+
 let timers = document.querySelectorAll(".timer-display");
+
 let session = document.getElementById("pomodoro-session");
 let shortBreak = document.getElementById("short-break");
 let longBreak = document.getElementById("long-break");
+
 let startBtn = document.getElementById("start");
 let pauseBtn = document.getElementById("pause");
+
 let timerMsg = document.getElementById("timer-message");
-let button = document.querySelector(".button");
+
+let pomodoroInput = document.getElementById("pomodoro-duration");
+let shortInput = document.getElementById("short-duration");
+let longInput = document.getElementById("long-duration");
+
+// Timer Variables
 
 let currentTimer = null;
 let myInterval = null;
+let remainingSeconds = 0;
+let completedPomodoros = 0;
 
-// show default timer
+// Timer Functions
+
 function showDefaultTimer() {
   pomodoro.style.display = "block";
   short.style.display = "none";
@@ -22,88 +36,138 @@ function showDefaultTimer() {
 
 showDefaultTimer();
 
-function hideAll() {
-    timers.forEach((timer) => (
-        timer.style.display = "none"
-    ))
+function getDuration(timer) {
+  if (timer === pomodoro) {
+    return Number(pomodoroInput.value);
+  }
+  if (timer === short) {
+    return Number(shortInput.value);
+  }
+  if (timer === long) {
+    return Number(longInput.value);
+  }
 }
-session.addEventListener("click", () => {
-    hideAll();
 
-    pomodoro.style.display = "block";
+function formatTime(seconds) {
+  let minutes = Math.floor(seconds / 60);
+  let remaining = seconds % 60;
 
-    session.classList.add("active")
-    shortBreak.classList.remove("active")
-    longBreak.classList.remove("active")
+  return `${minutes}:${remaining.toString().padStart(2, "0")}`;
+}
 
-    currentTimer = pomodoro
-})
+function updateDisplay() {
+  let timeDisplay = currentTimer.querySelector(".time");
 
-shortBreak.addEventListener("click", () => {
-    hideAll();
+  timeDisplay.textContent = formatTime(remainingSeconds);
+}
 
-    short.style.display = "block";
+function selectTimer(timer) {
+  clearInterval(myInterval);
+  myInterval = null;
 
-    session.classList.remove("active")
-    shortBreak.classList.add("active")
-    longBreak.classList.remove("active")
+  currentTimer = timer;
 
-    currentTimer = short
-})
+  remainingSeconds = getDuration(timer) * 60;
 
-longBreak.addEventListener("click", () => {
-    hideAll();
+  timers.forEach((t) => {
+    t.style.display = "none";
+  });
 
-    long.style.display = "block";
+  timer.style.display = "block";
 
-    session.classList.remove("active")
-    shortBreak.classList.remove("active")
-    longBreak.classList.add("active")
+  session.classList.toggle("active", timer === pomodoro);
+  shortBreak.classList.toggle("active", timer === short);
+  longBreak.classList.toggle("active", timer === long);
 
-    currentTimer = long
-})
+  timerMsg.style.display = "none";
 
+  updateDisplay();
+}
 
-//start timer
-function startTimer(timerDisplay){
-    if(myInterval) {
-        clearInterval(myInterval);
-    }
+function startTimer() {
+  if (!currentTimer) {
+    timerMsg.style.display = "block";
+    return;
+  }
+  if (myInterval) {
+    return;
+  }
 
-    timerDuration = timerDisplay.getAttribute("data-duration").split(".")[0]
+  if (!Number.isFinite(remainingSeconds) || remainingSeconds <= 0) {
+    remainingSeconds = getDuration(currentTimer) * 60;
+  }
 
-    let durationInMilliseconds = timerDuration * 60 * 1000;
-    let endTimeStamp = Date.now() + durationInMilliseconds;
+  myInterval = setInterval(() => {
+    remainingSeconds--;
+    updateDisplay();
 
-    myInterval = setInterval(() => {
-        const timeRemaining = new Date(endTimeStamp - Date.now())
+    if (remainingSeconds <= 0) {
+      clearInterval(myInterval);
+      myInterval = null;
+      remainingSeconds = 0;
+      updateDisplay();
 
-        if(timeRemaining <= 0) {
-            clearInterval(myInterval)
-            timerDisplay.textContent = "00:00"
+      const alarm = new Audio(
+        "https://www.freespecialeffects.co.uk/soundfx/scifi/electronic.wav",
+      );
+      alarm.play();
 
-            const alarm = new Audio("https://www.freespecialeffects.co.uk/soundfx/scifi/electronic.wav")
-            alarm.play()
+      if (currentTimer === pomodoro) {
+        completedPomodoros++;
+        if (completedPomodoros % 4 === 0) {
+          selectTimer(long);
         } else {
-            const minutes = Math.floor(timeRemaining / 60000)
-            const seconds = ((timeRemaining % 60000) / 1000).toFixed(0)
-            const formattedTime = `${minutes}:${seconds.toString().padStart(2, "0")}`
-            timerDisplay.textContent = formattedTime
+          selectTimer(short);
         }
-    }, 1000)
+      } else {
+        selectTimer(pomodoro);
+      }
+      startTimer();
+    }
+  }, 1000);
 }
+
+function pauseTimer() {
+  if (myInterval) {
+    clearInterval(myInterval);
+    myInterval = null;
+  }
+}
+
+session.addEventListener("click", () => selectTimer(pomodoro));
+shortBreak.addEventListener("click", () => selectTimer(short));
+longBreak.addEventListener("click", () => selectTimer(long));
 
 startBtn.addEventListener("click", () => {
-    if(currentTimer) {
-        startTimer(currentTimer)
-        timerMsg.style.display = "none";
-    } else {
-        timerMsg.style.display = "block";
-    }
-})
+  if (!currentTimer) {
+    timerMsg.style.display = "block";
+    return;
+  }
 
-pauseBtn.addEventListener("click", () => {
-    if(currentTimer){
-        clearInterval(myInterval)
+  timerMsg.style.display = "none";
+  startTimer();
+});
+
+pauseBtn.addEventListener("click", () => pauseTimer());
+
+[pomodoroInput, shortInput, longInput].forEach((input) => {
+  input.addEventListener("change", () => {
+    let value = Number(input.value);
+
+    if (!Number.isFinite(value) || value < 1) {
+      input.value = 1;
     }
-})
+
+    if (currentTimer && !myInterval) {
+      remainingSeconds = getDuration(currentTimer) * 60;
+      updateDisplay();
+    }
+  });
+});
+
+function updateClock() {
+  document.getElementById("clock-display").textContent =
+    new Date().toLocaleTimeString();
+}
+updateClock();
+setInterval(updateClock, 1000);

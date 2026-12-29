@@ -20,6 +20,41 @@
           <button class="button" id="long-break">Long Break</button>
         </div>
 
+        <div class="duration-settings">
+          <label>
+            Pomodoro
+            <input
+              type="number"
+              id="pomodoro-duration"
+              value="25"
+              min="1"
+              max="180"
+            />
+          </label>
+
+          <label>
+            Short Break
+            <input
+              type="number"
+              id="short-duration"
+              value="5"
+              min="1"
+              max="60"
+            />
+          </label>
+
+          <label>
+            Long Break
+            <input
+              type="number"
+              id="long-duration"
+              value="10"
+              min="1"
+              max="60"
+            />
+          </label>
+        </div>
+
         <main>
           <div class="pomodoro">
             <div
@@ -45,6 +80,11 @@
           <button id="pause">PAUSE</button>
         </div>
       </div>
+    </div>
+
+    <div class="clock">
+      <h1>⏰ Clock</h1>
+      <h2 id="clock-display"></h2>
     </div>
 
     <script src="script.js"></script>
